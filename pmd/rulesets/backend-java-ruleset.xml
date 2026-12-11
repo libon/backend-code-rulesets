@@ -28,6 +28,7 @@
         <exclude name="ExcessivePublicCount"/>
         <exclude name="TypeParameterNamingConventions"/>
         <exclude name="ImplicitFunctionalInterface"/>
+        <exclude name="InternalApiUsage"/>
         <exclude name="LocalVariableCouldBeFinal"/>
         <exclude name="LocalVariableDeclarationShouldBeAtStartOfBlock"/>
         <exclude name="LongVariable"/>
@@ -147,6 +148,13 @@
             <property name="violationSuppressXPath"
                       value="//ClassDeclaration/ModifierList/Annotation[@SimpleName='Entity']
                              | //ClassDeclaration/ModifierList/Annotation[@SimpleName='UtilityClass']"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/design.xml/InternalApiUsage">
+        <properties>
+            <!-- test helpers in test sources are not test classes for PMD, which only exempts classes declaring tests -->
+            <property name="violationSuppressXPath"
+                      value="./ancestor::ClassDeclaration[matches(@SimpleName, '^[A-Z][a-zA-Z0-9_]+(Test|IT)(s|Case)?$|Test(Builder|Factory)$')]"/>
         </properties>
     </rule>
     <rule ref="category/java/design.xml/CyclomaticComplexity">
