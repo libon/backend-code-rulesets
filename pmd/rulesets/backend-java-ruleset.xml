@@ -36,6 +36,7 @@
         <exclude name="MethodArgumentCouldBeFinal"/>
         <exclude name="MethodNamingConventions"/>
         <exclude name="MoreThanOneLogger"/>
+        <exclude name="NonExhaustiveSwitch"/>
         <exclude name="NonSerializableClass"/>
         <exclude name="NullAssignment"/>
         <exclude name="PrematureDeclaration"/>
@@ -90,6 +91,14 @@
             <property name="ignoredAnnotations" value="java.lang.Deprecated,jakarta.validation.constraints.AssertTrue"/>
             <property name="violationSuppressXPath"
                       value="//ClassDeclaration//Annotation/ClassType[@SimpleName='PostConstruct']"/>
+        </properties>
+    </rule>
+
+    <rule ref="category/java/bestpractices.xml/NonExhaustiveSwitch">
+        <properties>
+            <!-- javac already rejects a switch with `case null` that misses a case (JLS 14.11.2),
+                 but PMD reports such an enum switch as non-exhaustive even when every constant is listed -->
+            <property name="violationSuppressXPath" value=".[@NullTolerant = true()]"/>
         </properties>
     </rule>
 
