@@ -683,6 +683,48 @@
         </example>
     </rule>
 
+    <rule name="AvoidJetbrainsAnnotations"
+          language="java"
+          message="Do not use `org.jetbrains.annotations`. Replace `@Nullable` with `org.jspecify.annotations.Nullable`. Drop `@NotNull`, or use `jakarta.validation.constraints.NotNull` on a Bean-Validated class."
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>
+            Reports any import or fully qualified use of `org.jetbrains.annotations`.
+            Nullness is expressed with JSpecify (checked by NullAway), where non-null is the default.
+            Bean Validation constraints use `jakarta.validation.constraints`.
+        </description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value>
+                    <![CDATA[
+                //ImportDeclaration[
+                    @ImportedName = 'org.jetbrains.annotations'
+                    or starts-with(@ImportedName, 'org.jetbrains.annotations.')
+                ]
+                | //ClassType[
+                    @PackageQualifier = 'org.jetbrains.annotations'
+                    or starts-with(@PackageQualifier, 'org.jetbrains.annotations.')
+                ]
+                    ]]>
+                </value>
+            </property>
+        </properties>
+        <example>
+            <![CDATA[
+            // Violations:
+            import org.jetbrains.annotations.NotNull;
+            import org.jetbrains.annotations.Nullable;
+
+            @org.jetbrains.annotations.NotNull
+            String name;
+
+            // Correct usage:
+            import jakarta.validation.constraints.NotNull;   // on a Bean-Validated class
+            import org.jspecify.annotations.Nullable;
+            ]]>
+        </example>
+    </rule>
+
     <rule ref="category/java/design.xml/PublicMemberInNonPublicType">
         <properties>
             <!-- allow in case of test classes as we sometimes needs to test on a public inner class -->
