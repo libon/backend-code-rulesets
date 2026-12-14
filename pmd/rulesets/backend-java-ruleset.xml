@@ -6,7 +6,7 @@
 
     <exclude-pattern>.*/target/generated-sources/.*</exclude-pattern>
 
-    <rule ref="https://raw.githubusercontent.com/libon/backend-code-rulesets/refs/heads/update-to-7.21/pmd/rulesets/arch4u-ruleset-tweaked.xml">
+    <rule ref="https://raw.githubusercontent.com/libon/backend-code-rulesets/refs/heads/update-to-7.30/pmd/rulesets/arch4u-ruleset-tweaked.xml">
         <!-- To enable back after https://github.com/pmd/pmd/issues/6451 -->
         <exclude name="AvoidCatchingGenericException"/>
         <exclude name="AvoidFieldNameMatchingMethodName"/>
@@ -19,6 +19,7 @@
         <exclude name="CommentDefaultAccessModifier"/>
         <exclude name="CommentRequired"/>
         <exclude name="ConstructorCallsOverridableMethod"/>
+        <exclude name="ControlFlowInTest"/>
         <exclude name="CyclomaticComplexity"/>
         <exclude name="DataClass"/>
         <exclude name="DoNotUseThreads"/>
@@ -27,12 +28,15 @@
         <exclude name="ExcessivePublicCount"/>
         <exclude name="TypeParameterNamingConventions"/>
         <exclude name="ImplicitFunctionalInterface"/>
+        <exclude name="InternalApiUsage"/>
         <exclude name="LocalVariableCouldBeFinal"/>
+        <exclude name="LocalVariableDeclarationShouldBeAtStartOfBlock"/>
         <exclude name="LongVariable"/>
         <exclude name="LooseCoupling"/>
         <exclude name="MethodArgumentCouldBeFinal"/>
         <exclude name="MethodNamingConventions"/>
         <exclude name="MoreThanOneLogger"/>
+        <exclude name="NonExhaustiveSwitch"/>
         <exclude name="NonSerializableClass"/>
         <exclude name="NullAssignment"/>
         <exclude name="PrematureDeclaration"/>
@@ -49,6 +53,7 @@
         <exclude name="UnitTestShouldIncludeAssert"/>
 
         <exclude name="UnusedPrivateMethod"/>
+        <exclude name="UnusedReturnValue"/>
         <exclude name="UseExplicitTypes"/>
         <exclude name="UseLocaleWithCaseConversions"/>
         <exclude name="UseUnderscoresInNumericLiterals"/>
@@ -57,6 +62,19 @@
     <rule ref="category/java/bestpractices.xml/UnitTestShouldIncludeAssert">
         <properties>
             <property name="extraAssertMethodNames" value="verify,untilAsserted"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/bestpractices.xml/ControlFlowInTest">
+        <properties>
+            <!-- a lambda in a test is a stub handed to the code under test, not the test's own flow -->
+            <property name="violationSuppressXPath" value="./ancestor::LambdaExpression"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/errorprone.xml/UnusedReturnValue">
+        <properties>
+            <!-- in tests the flagged calls are AssertJ assertion chains and Mockito stubs -->
+            <property name="violationSuppressXPath"
+                      value="./ancestor::ClassDeclaration[ends-with(@SimpleName, 'Test') or ends-with(@SimpleName, 'IT')]"/>
         </properties>
     </rule>
 
@@ -73,6 +91,14 @@
             <property name="ignoredAnnotations" value="java.lang.Deprecated,jakarta.validation.constraints.AssertTrue"/>
             <property name="violationSuppressXPath"
                       value="//ClassDeclaration//Annotation/ClassType[@SimpleName='PostConstruct']"/>
+        </properties>
+    </rule>
+
+    <rule ref="category/java/bestpractices.xml/NonExhaustiveSwitch">
+        <properties>
+            <!-- javac already rejects a switch with `case null` that misses a case (JLS 14.11.2),
+                 but PMD reports such an enum switch as non-exhaustive even when every constant is listed -->
+            <property name="violationSuppressXPath" value=".[@NullTolerant = true()]"/>
         </properties>
     </rule>
 
@@ -98,7 +124,7 @@
             <property name="junit3TestPattern" value="test[A-Z0-9][a-zA-Z0-9]*"/>
             <property name="junit4TestPattern"
                       value="^(([a-z0-9]+(?:_[a-zA-Z0-9]+)*)|([a-z]+(?:[A-Z0-9]+[a-z0-9]+[A-Za-z0-9]*)*))$"/>
-            <property name="junit5TestPattern"
+            <property name="junitJupiterTestPattern"
                       value="^(([a-z0-9]+(?:_[a-zA-Z0-9]+)*)|([a-z]+(?:[A-Z0-9]+[a-z0-9]+[A-Za-z0-9]*)*))$"/>
         </properties>
     </rule>
@@ -131,6 +157,13 @@
             <property name="violationSuppressXPath"
                       value="//ClassDeclaration/ModifierList/Annotation[@SimpleName='Entity']
                              | //ClassDeclaration/ModifierList/Annotation[@SimpleName='UtilityClass']"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/design.xml/InternalApiUsage">
+        <properties>
+            <!-- test helpers in test sources are not test classes for PMD, which only exempts classes declaring tests -->
+            <property name="violationSuppressXPath"
+                      value="./ancestor::ClassDeclaration[matches(@SimpleName, '^[A-Z][a-zA-Z0-9_]+(Test|IT)(s|Case)?$|Test(Builder|Factory)$')]"/>
         </properties>
     </rule>
     <rule ref="category/java/design.xml/CyclomaticComplexity">
@@ -646,6 +679,48 @@
             @SuppressWarnings("PMD.AvoidSpringContextSwitchViaProperties")
             @SpringBootIT(properties = { "special-feature.enabled=true" })
             class SomeIT { }
+            ]]>
+        </example>
+    </rule>
+
+    <rule name="AvoidJetbrainsAnnotations"
+          language="java"
+          message="Do not use `org.jetbrains.annotations`. Replace `@Nullable` with `org.jspecify.annotations.Nullable`. Drop `@NotNull`, or use `jakarta.validation.constraints.NotNull` on a Bean-Validated class."
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>
+            Reports any import or fully qualified use of `org.jetbrains.annotations`.
+            Nullness is expressed with JSpecify (checked by NullAway), where non-null is the default.
+            Bean Validation constraints use `jakarta.validation.constraints`.
+        </description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value>
+                    <![CDATA[
+                //ImportDeclaration[
+                    @ImportedName = 'org.jetbrains.annotations'
+                    or starts-with(@ImportedName, 'org.jetbrains.annotations.')
+                ]
+                | //ClassType[
+                    @PackageQualifier = 'org.jetbrains.annotations'
+                    or starts-with(@PackageQualifier, 'org.jetbrains.annotations.')
+                ]
+                    ]]>
+                </value>
+            </property>
+        </properties>
+        <example>
+            <![CDATA[
+            // Violations:
+            import org.jetbrains.annotations.NotNull;
+            import org.jetbrains.annotations.Nullable;
+
+            @org.jetbrains.annotations.NotNull
+            String name;
+
+            // Correct usage:
+            import jakarta.validation.constraints.NotNull;   // on a Bean-Validated class
+            import org.jspecify.annotations.Nullable;
             ]]>
         </example>
     </rule>

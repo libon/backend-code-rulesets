@@ -154,8 +154,6 @@
         <exclude
                 name="LawOfDemeter"/>  <!-- @todo #/DEV LawOfDemeter: deep investigation is needed regarding purpose and goal of this this rule. Potentially improvement is needed. -->
         <exclude
-                name="UseObjectForClearerAPI"/> <!-- @todo #/DEV UseObjectForClearerAPI: deep investigation is needed regarding purpose and goal of this this rule. Potentially improvement is needed. -->
-        <exclude
                 name="AvoidCatchingGenericException"/> <!-- @todo #/DEV AvoidCatchingGenericException: deep investigation is needed regarding purpose and goal of this this rule. Potentially improvement is needed. -->
         <exclude
                 name="SignatureDeclareThrowsException"/> <!-- @todo #/DEV SignatureDeclareThrowsException: deep investigation is needed regarding purpose and goal of this this rule. Potentially improvement is needed. -->
@@ -163,7 +161,7 @@
                 name="ExcessiveImports"/> <!-- @todo #/DEV ExcessiveImports: deep investigation is needed regarding purpose and goal of this this rule. Potentially improvement is needed. -->
         <exclude
                 name="LoosePackageCoupling"/> <!-- @todo #/DEV LoosePackageCoupling: deep investigation is needed regarding purpose and goal of this this rule. Potentially improvement is needed. -->
-        <exclude name="UseUtilityClass"/>
+        <exclude name="InstantiableUtilityClass"/>
         <exclude name="ImmutableField"/>
     </rule>
     <rule ref="category/java/design.xml/CouplingBetweenObjects">
@@ -181,10 +179,10 @@
             <property name="maxfields" value="25"/>
         </properties>
     </rule>
-    <rule ref="category/java/design.xml/UseUtilityClass">
+    <rule ref="category/java/design.xml/InstantiableUtilityClass">
         <properties>
             <property name="violationSuppressXPath"
-                      value="//ClassDeclaration/ModifierList/Annotation[@SimpleName='SpringBootApplication']"/>
+                      value="//ClassDeclaration/ModifierList/Annotation[@SimpleName = ('SpringBootApplication', 'Configuration', 'AutoConfiguration')]"/>
         </properties>
     </rule>
     <rule ref="category/java/design.xml/ImmutableField">
